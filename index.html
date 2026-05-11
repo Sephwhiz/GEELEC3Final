@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GE ELEC 3 Final Quiz - Reading Visual Arts</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Custom Styling */
+        body {
+            background-color: #f3e5f5; /* Light Purple Background */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        .quiz-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-title {
+            color: #6a1b9a; /* Darker Purple for text */
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .header-subtitle {
+            text-align: center;
+            color: #8e24aa;
+            margin-bottom: 30px;
+        }
+
+        /* Choice Buttons Styling */
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+            padding: 12px 20px;
+            border: 2px solid #e1bee7;
+            border-radius: 8px;
+            background-color: white;
+            transition: all 0.2s;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .choice-btn:hover {
+            background-color: #f3e5f5;
+            border-color: #ba68c8;
+        }
+
+        /* Selected State (Before Submit) */
+        .choice-btn.selected {
+            background-color: #e1bee7;
+            border-color: #8e24aa;
+            color: #4a148c;
+            font-weight: 600;
+        }
+
+        /* Results Styling */
+        .choice-btn.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+        }
+
+        .choice-btn.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+            opacity: 0.7;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            display: none; /* Hidden by default */
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .explanation-box strong {
+            color: #1565c0;
+        }
+
+        .score-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #6a1b9a;
+            color: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .module-badge {
+            background-color: #8e24aa;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .question-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #e1bee7;
+        }
+
+        .question-number {
+            color: #6a1b9a;
+            font-weight: bold;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: sticky;
+            top: 0;
+            background-color: #f3e5f5;
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .progress {
+            height: 8px;
+            background-color: #e1bee7;
+        }
+
+        .progress-bar {
+            background-color: #8e24aa;
+        }
+
+        /* Submit Button */
+        #submit-btn {
+            background-color: #6a1b9a;
+            border-color: #6a1b9a;
+        }
+
+        #submit-btn:hover {
+            background-color: #4a148c;
+            border-color: #4a148c;
+        }
+
+        #reset-btn {
+            background-color: #8e24aa;
+            border-color: #8e24aa;
+        }
+
+        #reset-btn:hover {
+            background-color: #6a1b9a;
+            border-color: #6a1b9a;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="container">
+            <div class="progress">
+                <div class="progress-bar" id="progress-bar" role="progressbar" style="width: 0%"></div>
+            </div>
+            <small class="text-muted" id="progress-text">Question 0 of 50</small>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="quiz-container">
+            <h1 class="header-title">📚 GE ELEC 3 Final Quiz</h1>
+            <p class="header-subtitle">Modules 9–12: Camera Arts, Form & Content, Context, Criticism</p>
+            
+            <div id="quiz-form">
+                <!-- Questions will be injected here by JavaScript -->
+            </div>
+
+            <div id="score-result" class="score-display"></div>
+
+            <div class="text-center mt-4">
+                <button id="submit-btn" class="btn btn-lg btn-primary px-5" onclick="submitQuiz()">Submit Answers</button>
+                <button id="reset-btn" class="btn btn-lg btn-secondary px-5 ms-2" onclick="location.reload()" style="display:none;">🔄 Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // --- DATA SOURCE (50 Questions from Modules 9-12) ---
+        const quizData = [
+            // MODULE 9: CAMERA ARTS (Q1-10)
+            {
+                module: "Module 9: Camera Arts",
+                question: "1. Who took the first known photograph, 'View from the Window at Le Gras,' in 1826?",
+                options: ["A) Louis Daguerre", "B) George Eastman", "C) Joseph Niepce", "D) Alfred Stieglitz"],
+                correct: 2,
+                explanation: "Niepce used a process called heliography ('sun writing'). The exposure took 8 hours! This shows how early photography needed patience and light control—very different from today's instant cameras."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "2. What is a 'daguerreotype'?",
+                options: ["A) A type of digital camera", "B) A photo printed on fabric", "C) An image on a polished silver-coated copper plate", "D) A color film process"],
+                correct: 2,
+                explanation: "Daguerre's method made sharper images with shorter exposure times. The silver surface gave photos a mirror-like shine. This was a big step toward practical photography."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "3. Why did painters worry when photography was invented?",
+                options: ["A) Cameras were too expensive", "B) Photos could copy reality faster and more accurately", "C) Painters couldn't use cameras", "D) Photos had no color"],
+                correct: 1,
+                explanation: "Photos captured scenes in minutes, not days. They felt 'truer' because light—not the artist's hand—made the image. But painters adapted by focusing on emotion, style, and imagination."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "4. What did George Eastman invent that made photography popular for everyone?",
+                options: ["A) The first color film", "B) Transparent roll film and handheld camera", "C) The digital sensor", "D) The selfie stick"],
+                correct: 1,
+                explanation: "Roll film (1884) and the Kodak camera (1888) let people take photos without being experts. This changed photography from a lab skill to a daily hobby—just like smartphones did later."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "5. What is the main purpose of a 'darkroom'?",
+                options: ["A) To store cameras", "B) To develop film and print photos without light ruining them", "C) To take night photos", "D) To edit digital images"],
+                correct: 1,
+                explanation: "Film is sensitive to light. A darkroom uses safe lights (red/amber) so photographers can work without exposing the film. It's where negatives become prints—and where artists can 'dodge' or 'burn' to control light."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "6. In photo developing, what does 'dodging' mean?",
+                options: ["A) Making an area darker", "B) Making an area lighter", "C) Cutting the photo", "D) Adding color"],
+                correct: 1,
+                explanation: "Dodging blocks light from hitting part of the print, so that area stays lighter. 'Burning' does the opposite. These darkroom tricks let photographers guide the viewer's eye—like editing, but with light."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "7. What are the THREE elements of photojournalism?",
+                options: ["A) Color, focus, zoom", "B) Timeliness, objectivity, narrative", "C) Flash, tripod, lens", "D) Portrait, landscape, action"],
+                correct: 1,
+                explanation: "Photos must be timely (recent event), objective (fair/accurate), and tell a story (narrative). This helps news photos inform—not just entertain—like Margaret Bourke-White's powerful Depression-era work."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "8. Who invented the instant camera that develops photos in minutes?",
+                options: ["A) Ansel Adams", "B) Edwin Land", "C) Steve Jobs", "D) Louis Daguerre"],
+                correct: 1,
+                explanation: "Land's Polaroid (1947) let people see photos right away. Artists like Lucas Samaras even manipulated the wet emulsion to create surreal 'photo-transformations'—showing how tech can expand creativity."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "9. What is a key advantage of digital cameras over film?",
+                options: ["A) They use more light", "B) Images appear instantly and can be edited/shared easily", "C) They are heavier", "D) They need darkrooms"],
+                correct: 1,
+                explanation: "Digital cameras store photos on memory cards, no film or developing needed. You can edit, delete, or share in seconds. This speed changed how we document life—and how artists create."
+            },
+            {
+                module: "Module 9: Camera Arts",
+                question: "10. What does 'staged reality' mean in digital photography?",
+                options: ["A) Taking photos only in studios", "B) Creating a new visual scene that didn't exist naturally", "C) Using only black and white", "D) Printing photos on canvas"],
+                correct: 1,
+                explanation: "Artists like Sandy Skoglund build elaborate sets (e.g., rooms full of gray animals) and photograph them. This blends photography with sculpture—showing cameras can invent worlds, not just record them."
+            },
+            // MODULE 10: FORM & CONTENT (Q11-20)
+            {
+                module: "Module 10: Form & Content",
+                question: "11. What is the FIRST level of meaning in art?",
+                options: ["A) Subject", "B) Context", "C) Formal", "D) Iconography"],
+                correct: 2,
+                explanation: "Formal = the physical things you see: line, color, shape, texture. It's objective—like describing a photo's size or a painting's brushstrokes. This level helps us look before we interpret."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "12. Which genre shows everyday life, like people working or eating?",
+                options: ["A) Portrait", "B) Landscape", "C) Still life", "D) Daily life (genre painting)"],
+                correct: 3,
+                explanation: "'Genre painting' shows ordinary moments—markets, kitchens, streets. It helps us connect with art through shared human experiences, not just heroes or gods."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "13. What does 'iconography' study in art?",
+                options: ["A) The price of artwork", "B) Symbols and their deeper meanings", "C) The artist's handwriting", "D) The frame style"],
+                correct: 1,
+                explanation: "Iconography decodes signs: a dog = loyalty, a candle = devotion, an orange = wealth (in 1434!). Knowing these helps us 'read' art like a story with hidden messages."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "14. In Jan van Eyck's 'Arnolfini Portrait,' what does the single lit candle mean?",
+                options: ["A) The room is dark", "B) A symbol of the bridal candle for the wedding night", "C) The artist ran out of wax", "D) A fire hazard"],
+                correct: 1,
+                explanation: "The candle isn't just light—it's a symbol. In 1434, one candle in daylight meant a sacred promise. This shows how artists pack meaning into small details."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "15. What is 'gestalt' in seeing art?",
+                options: ["A) A type of camera", "B) How our brain sees a whole image from parts", "C) A painting style", "D) A color theory"],
+                correct: 1,
+                explanation: "Gestalt explains why we see a face in a few lines, or a tree in dots. Our mind fills gaps. Artists use this to suggest forms without drawing every detail."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "16. Why is 'context' important in understanding art?",
+                options: ["A) It tells us the frame color", "B) It helps us see how history, culture, or beliefs shaped the artwork", "C) It lists the materials used", "D) It gives the artist's phone number"],
+                correct: 1,
+                explanation: "A goblet with a river map isn't just pretty—it reflects trade, geography, and pride in the Rhine. Context turns objects into stories."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "17. What is an 'allegory' in art?",
+                options: ["A) A self-portrait", "B) A story where characters/symbols represent bigger ideas", "C) A type of sculpture", "D) A color palette"],
+                correct: 1,
+                explanation: "In allegory, a woman with scales = Justice; a skull = death. Artists use these to teach morals or ideas without words—like visual metaphors."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "18. How does 'subject' differ from 'content' in art?",
+                options: ["A) Subject = what is shown; Content = what it means", "B) Subject = the frame; Content = the paint", "C) They mean the same thing", "D) Subject is for photos; content is for paintings"],
+                correct: 0,
+                explanation: "A photo of a mother (subject) can mean hope, struggle, or love (content). The same subject can carry different content based on context and symbols."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "19. In Grant Wood's 'American Gothic,' what does the pitchfork symbolize?",
+                options: ["A) Farming tools are expensive", "B) Hard work, strength, and traditional values", "C) The man is angry", "D) It's just a random object"],
+                correct: 1,
+                explanation: "The pitchfork's lines echo the man's posture, the window, even his overalls. This repetition reinforces the theme: steady, serious Midwestern life."
+            },
+            {
+                module: "Module 10: Form & Content",
+                question: "20. What is 'abstraction' as a genre?",
+                options: ["A) Copying nature exactly", "B) Changing shapes/colors to express ideas, not show reality", "C) Using only black and white", "D) Painting very small"],
+                correct: 1,
+                explanation: "Abstraction focuses on emotion or concept—like using jagged red lines for anger. It asks viewers to feel first, recognize later."
+            },
+            // MODULE 11: CONTEXT ANALYSIS (Q21-30)
+            {
+                module: "Module 11: Context Analysis",
+                question: "21. Which context asks: 'How does the artist's life affect their work?'",
+                options: ["A) Contemporary", "B) Personal", "C) Cultural", "D) Formal"],
+                correct: 1,
+                explanation: "Personal context looks at the artist's memories, beliefs, or emotions. If an artist paints storms after losing someone, that grief may shape the mood—even if the subject is just sky."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "22. What does the 'cultural context' focus on?",
+                options: ["A) The price of art supplies", "B) How society, history, religion, or politics influence the artwork", "C) The artist's favorite color", "D) The size of the canvas"],
+                correct: 1,
+                explanation: "A protest poster uses bold text and red because it's meant to rally people. Cultural context helps us see art as a conversation with its time and place."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "23. Which context challenges old ideas using modern tech or issues?",
+                options: ["A) Formal", "B) Personal", "C) Contemporary", "D) Cultural"],
+                correct: 2,
+                explanation: "Contemporary context asks: 'How would we see this artwork today?' A statue of a leader might be re-evaluated through modern views on justice—showing art's meaning can change."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "24. What is the 'formal context' mainly about?",
+                options: ["A) The artist's biography", "B) How elements like line, color, and composition create meaning", "C) The artwork's auction price", "D) Where it's displayed"],
+                correct: 1,
+                explanation: "Formal context asks: 'Why did the artist use thick brushstrokes here?' or 'How does symmetry create calm?' It's about how visual choices communicate."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "25. If an artwork uses satire to criticize politics, which context is strongest?",
+                options: ["A) Personal", "B) Formal", "C) Cultural", "D) Contemporary"],
+                correct: 2,
+                explanation: "Satire reflects social values and power structures. Cultural context helps us see how art comments on its society—like using humor to question authority."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "26. Why research an artwork's 'patronage' (who paid for it)?",
+                options: ["A) To find the artist's bank account", "B) To understand why the art was made and for whom", "C) To copy the style", "D) To sell reproductions"],
+                correct: 1,
+                explanation: "If a king commissions a portrait, it may show power—not just likeness. Patronage reveals purpose: worship, propaganda, celebration, or protest."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "27. How can 'your own biases' affect art interpretation?",
+                options: ["A) They don't—art is objective", "B) They can make you miss meanings that don't match your beliefs", "C) They only matter for modern art", "D) They help you guess the price"],
+                correct: 1,
+                explanation: "If you've never seen religious art, you might miss symbols. Being aware of your lens helps you stay open to other perspectives."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "28. What question fits the 'personal context'?",
+                options: ["A) What year was this made?", "B) How do the artist's experiences shape this work?", "C) What gallery sells it?", "D) How much does it weigh?"],
+                correct: 1,
+                explanation: "Personal context connects life to art. Frida Kahlo's pain, love, and politics appear in her self-portraits—making her story part of the meaning."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "29. If an artwork uses digital projection in a public park, which context is highlighted?",
+                options: ["A) Formal", "B) Personal", "C) Contemporary", "D) Cultural"],
+                correct: 2,
+                explanation: "Using new tech in non-gallery spaces challenges where art 'belongs.' Contemporary context embraces innovation and audience interaction beyond traditional frames."
+            },
+            {
+                module: "Module 11: Context Analysis",
+                question: "30. What does 'iconographic elements' mean in cultural context?",
+                options: ["A) The artist's logo", "B) Symbols that link the work to a style, belief, or time period", "C) The frame design", "D) The signature style"],
+                correct: 1,
+                explanation: "A lotus flower in Asian art = purity; a cross in Western art = faith. These icons help us place the work in its cultural 'language.'"
+            },
+            // MODULE 12: ART CRITICISM (Q31-40)
+            {
+                module: "Module 12: Art Criticism",
+                question: "31. What is the FIRST step in art criticism?",
+                options: ["A) Evaluation", "B) Interpretation", "C) Analysis", "D) Description"],
+                correct: 3,
+                explanation: "Description = 'What do I see?' List objects, colors, shapes—no opinions yet. Like telling a blind person what's in the picture. This builds a shared starting point."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "32. Which method focuses ONLY on formal qualities (line, color, composition)?",
+                options: ["A) Biography", "B) Formalism", "C) Psychoanalysis", "D) Semiotics"],
+                correct: 1,
+                explanation: "Formalism says: 'The art's meaning is in how it's made—not the story or history.' It's like judging a song by its melody alone, not its lyrics."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "33. What does 'semiotics' study in art?",
+                options: ["A) The artist's signature", "B) Signs and symbols and their cultural meanings", "C) The frame material", "D) The exhibition lighting"],
+                correct: 1,
+                explanation: "Semiotics asks: 'What does this red rose mean here? Love? Danger? Revolution?' It treats art like a language where images = words."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "34. Which method asks: 'How did the artist's life influence this work?'",
+                options: ["A) Formalism", "B) Iconography", "C) Biography/Autobiography", "D) Aesthetics"],
+                correct: 2,
+                explanation: "If Van Gogh painted cypress trees while in an asylum, his mental state may shape the swirling, emotional style. Biography connects life to art."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "35. What is the goal of the 'Interpretation' step?",
+                options: ["A) List what you see", "B) Explain what the artist might be saying or feeling", "C) Decide if it's 'good' art", "D) Count the colors used"],
+                correct: 1,
+                explanation: "Interpretation asks: 'What's the message? Why this subject? How does it make me feel?' It's where observation turns into understanding."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "36. In the 'Evaluation' step, what must you do?",
+                options: ["A) Only say 'I like it'", "B) Give reasons and criteria for your judgment", "C) Compare prices with other art", "D) Ask the artist directly"],
+                correct: 1,
+                explanation: "Evaluation isn't just opinion. Say: 'This works because the bold colors match the angry theme'—using evidence from the artwork itself."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "37. Which method uses Freud's ideas about the unconscious mind?",
+                options: ["A) Formalism", "B) Psychoanalysis", "C) Contextual", "D) Semiotics"],
+                correct: 1,
+                explanation: "Psychoanalysis looks for hidden desires, fears, or dreams in art—like why an artist repeats certain symbols. It treats art like a window to the inner self."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "38. What does 'aesthetics' focus on in art criticism?",
+                options: ["A) The cost of materials", "B) What makes something beautiful or meaningful to people", "C) The artist's social media", "D) The gallery's location"],
+                correct: 1,
+                explanation: "Aesthetics asks: 'Why do we find this moving? What makes it art?' It connects personal taste to bigger ideas about value and experience."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "39. If you ask, 'Why did the artist choose this subject?', which method are you using?",
+                options: ["A) Formalism", "B) Iconography", "C) Semiotics", "D) All of the above"],
+                correct: 1,
+                explanation: "Iconography studies subject matter and symbols. Asking 'Why this image?' helps uncover the story or message the artist wanted to share."
+            },
+            {
+                module: "Module 12: Art Criticism",
+                question: "40. What is a key question in the 'Analysis' step?",
+                options: ["A) Do I like this?", "B) How did the artist use composition, color, or line to create meaning?", "C) Who bought this?", "D) Is it famous?"],
+                correct: 1,
+                explanation: "Analysis looks at how the art works: 'Why is the figure off-center?' or 'How do jagged lines create tension?' It connects form to feeling."
+            },
+            // MIXED REVIEW (Q41-50)
+            {
+                module: "Mixed Review",
+                question: "41. How did photography change painting?",
+                options: ["A) It made painting obsolete", "B) It pushed painters to explore emotion, style, and ideas beyond copying reality", "C) Painters started using cameras", "D) Photos replaced all art"],
+                correct: 1,
+                explanation: "Since cameras could record reality, painters like the Impressionists focused on light, mood, and personal vision—leading to modern art."
+            },
+            {
+                module: "Mixed Review",
+                question: "42. If a photo shows a protest with clear signs and faces, which photojournalism element is strongest?",
+                options: ["A) Timeliness", "B) Objectivity", "C) Narrative", "D) Color balance"],
+                correct: 2,
+                explanation: "Narrative = telling a story. A protest photo with signs, expressions, and action helps viewers understand the event's meaning—not just see it."
+            },
+            {
+                module: "Mixed Review",
+                question: "43. What is the main difference between 'looking' and 'seeing' in art?",
+                options: ["A) Looking uses eyes; seeing uses understanding", "B) Looking is for photos; seeing is for paintings", "C) They mean the same", "D) Seeing is faster"],
+                correct: 0,
+                explanation: "Looking = noticing shapes/colors. Seeing = understanding meaning, context, or emotion. Art asks us to move from looking to seeing."
+            },
+            {
+                module: "Mixed Review",
+                question: "44. Why is 'dodging and burning' important in darkroom work?",
+                options: ["A) It fixes camera mistakes", "B) It lets photographers control light to guide the viewer's eye", "C) It adds color to black-and-white photos", "D) It makes photos develop faster"],
+                correct: 1,
+                explanation: "By lightening (dodging) or darkening (burning) areas, photographers highlight what matters—like a director using spotlight on stage."
+            },
+            {
+                module: "Mixed Review",
+                question: "45. If an artwork uses a skull to represent death, which level of meaning is this?",
+                options: ["A) Formal", "B) Subject", "C) Context", "D) Iconography"],
+                correct: 3,
+                explanation: "Iconography = symbols with shared meanings. A skull isn't just a bone—it's a cultural sign for mortality, used across art history."
+            },
+            {
+                module: "Mixed Review",
+                question: "46. Which context would help explain why a 1930s photo shows a tired mother and children?",
+                options: ["A) Formal", "B) Personal", "C) Cultural", "D) All of the above"],
+                correct: 2,
+                explanation: "Cultural context links the image to the Great Depression—poverty, migration, resilience. The photo isn't just a portrait; it's a historical document."
+            },
+            {
+                module: "Mixed Review",
+                question: "47. In art criticism, why do we 'describe' before we 'interpret'?",
+                options: ["A) To waste time", "B) To build a shared, objective base before adding personal meaning", "C) Because teachers require it", "D) To count the objects"],
+                correct: 1,
+                explanation: "Description keeps us honest. If we all agree on 'what's there,' our interpretations can be discussed fairly—not just based on feelings."
+            },
+            {
+                module: "Mixed Review",
+                question: "48. How does digital editing relate to 'staged reality'?",
+                options: ["A) It makes photos less artistic", "B) It lets artists create scenes that never existed, blending photography with imagination", "C) It only fixes lighting", "D) It's cheating"],
+                correct: 1,
+                explanation: "Digital tools let artists build new worlds—like adding fantasy elements to real photos. This expands photography from recording to inventing."
+            },
+            {
+                module: "Mixed Review",
+                question: "49. If you analyze how brushstrokes create energy in a painting, which context are you using?",
+                options: ["A) Personal", "B) Cultural", "C) Formal", "D) Contemporary"],
+                correct: 2,
+                explanation: "Formal context focuses on how art is made: line, color, texture, composition. Asking 'How do brushstrokes create movement?' is formal analysis."
+            },
+            {
+                module: "Mixed Review",
+                question: "50. What is the main purpose of art criticism?",
+                options: ["A) To sell art", "B) To help us understand, appreciate, and think deeply about artworks", "C) To find mistakes", "D) To rank artists"],
+                correct: 1,
+                explanation: "Criticism isn't about 'good/bad.' It's a tool to unlock meaning, connect art to life, and grow our visual thinking—like a guide, not a judge."
+            }
+        ];
+
+        // --- RENDER QUIZ ---
+        const quizContainer = document.getElementById('quiz-form');
+
+        function renderQuiz() {
+            quizData.forEach((item, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                // Module Badge
+                const badge = document.createElement('span');
+                badge.className = 'module-badge';
+                badge.innerText = item.module;
+
+                // Question Text
+                const qText = document.createElement('h5');
+                qText.className = 'mt-2 mb-3';
+                qText.innerHTML = `<span class="question-number">${item.question}</span>`;
+
+                // Options Container
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options-container';
+                optionsDiv.id = `q-${index}`;
+
+                // Generate Buttons
+                item.options.forEach((opt, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => selectOption(index, optIndex, btn);
+                    optionsDiv.appendChild(btn);
+                });
+
+                // Explanation Box
+                const expBox = document.createElement('div');
+                expBox.className = 'explanation-box';
+                expBox.id = `exp-${index}`;
+                expBox.innerHTML = `<strong>💡 Explanation:</strong> ${item.explanation}`;
+
+                questionCard.appendChild(badge);
+                questionCard.appendChild(qText);
+                questionCard.appendChild(optionsDiv);
+                questionCard.appendChild(expBox);
+                quizContainer.appendChild(questionCard);
+            });
+            
+            updateProgress(0);
+        }
+
+        // Store user answers
+        const userAnswers = new Array(quizData.length).fill(null);
+
+        function selectOption(qIndex, optIndex, btnElement) {
+            // Remove 'selected' class from siblings
+            const parent = btnElement.parentElement;
+            const siblings = parent.getElementsByClassName('choice-btn');
+            for (let sib of siblings) {
+                sib.classList.remove('selected');
+            }
+            // Add 'selected' to clicked
+            btnElement.classList.add('selected');
+            // Save answer
+            userAnswers[qIndex] = optIndex;
+            
+            // Update progress
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            updateProgress(answeredCount);
+        }
+
+        function updateProgress(count) {
+            const percentage = (count / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').innerText = `Question ${count} of ${quizData.length} answered`;
+        }
+
+        function submitQuiz() {
+            // Check if all questions are answered
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const confirmSubmit = confirm(`You have ${unanswered} unanswered question(s). Do you want to submit anyway?`);
+                if (!confirmSubmit) return;
+            }
+
+            let score = 0;
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            // Check all questions
+            quizData.forEach((item, index) => {
+                const parent = document.getElementById(`q-${index}`);
+                const buttons = parent.getElementsByClassName('choice-btn');
+                const expBox = document.getElementById(`exp-${index}`);
+                
+                const userAnswer = userAnswers[index];
+                const correctAnswer = item.correct;
+
+                // Reset classes
+                for (let btn of buttons) {
+                    btn.classList.remove('selected', 'correct', 'incorrect');
+                    btn.disabled = true; // Disable clicking after submit
+                }
+
+                // Logic
+                if (userAnswer === correctAnswer) {
+                    // Correct
+                    buttons[userAnswer].classList.add('correct');
+                    correctCount++;
+                    score++;
+                } else {
+                    // Wrong or No Answer
+                    if (userAnswer !== null) {
+                        buttons[userAnswer].classList.add('incorrect');
+                    }
+                    // Highlight the correct one anyway so they learn
+                    buttons[correctAnswer].classList.add('correct');
+                    wrongCount++;
+                }
+
+                // Show Explanation
+                expBox.style.display = 'block';
+            });
+
+            // Display Score
+            const scoreDiv = document.getElementById('score-result');
+            scoreDiv.style.display = 'block';
+            scoreDiv.innerHTML = `🎉 You scored ${correctCount} out of ${quizData.length}!<br><span style="font-size:1rem; font-weight:normal">✅ Correct: ${correctCount} | ❌ Wrong: ${wrongCount}</span>`;
+
+            // Toggle Buttons
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('reset-btn').style.display = 'inline-block';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        renderQuiz();
+
+    </script>
+</body>
+</html>
